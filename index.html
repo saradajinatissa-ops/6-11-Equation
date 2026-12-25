@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>වීජීය ප්‍රකාශන හා සමීකරණ</title>
+<meta name="theme-color" content="#5f3dc4">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Noto Sans Sinhala','Iskoola Pota',sans-serif;background:radial-gradient(circle at 30% 20%,#9775fa,#3b2a7a)}
+#book{width:100%;max-width:640px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;padding:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));gap:8px}
+#frame{flex:1;min-height:0;position:relative;background:#fffdf4;border:6px solid #ffd43b;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #0006}
+.view{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;display:none}
+.view.on{display:block;animation:in .25s}
+@keyframes in{from{opacity:0;transform:scale(.97)}}
+#size{position:relative;overflow:hidden;margin:0 auto}
+#pg{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fffdf4}
+#cover.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:url(images/first.jpg) center/cover}
+.card{background:#fffdf4ee;border:4px solid #e8590c;border-radius:20px;padding:14px 18px;text-align:center;max-width:380px}
+.card h1{margin:0 0 6px;color:#d6336c;font-size:clamp(23px,7vw,32px);line-height:1.35}
+.card p{margin:6px 0;font-size:15px;line-height:1.6}
+.card b{color:#5f3dc4}
+.big{border:0;border-radius:30px;padding:11px 30px;font:bold 18px inherit;font-family:inherit;color:#fff;background:#2b8a3e;box-shadow:0 5px 0 #1b5e28;cursor:pointer}
+#install{display:none;background:#1c7ed6;box-shadow:0 5px 0 #135a9c}
+#toc{padding:12px}
+#toc h2{text-align:center;margin:2px 0 12px;color:#d6336c}
+#toc button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:0 0 9px;padding:11px 14px;border:0;border-radius:14px;font-family:inherit;font-size:16px;font-weight:bold;text-align:left;cursor:pointer;color:#222}
+#toc button span{background:#fff;border-radius:12px;padding:1px 10px}
+nav{display:flex;gap:5px}
+nav button{flex:1;min-width:0;height:48px;border:0;border-radius:14px;font-size:20px;font-weight:bold;color:#fff;cursor:pointer;box-shadow:0 4px 0 #0005;font-family:inherit;touch-action:manipulation}
+nav button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+nav button:disabled{opacity:.4}
+#num{flex:1.5;background:#fff;color:#3b2a7a;font-size:15px}
+</style>
+</head>
+<body>
+<div id="book">
+ <div id="frame">
+  <div class="view" id="cover">
+   <div class="card">
+    <h1>වීජීය ප්‍රකාශන<br>හා සමීකරණ</h1>
+    <p>6 - 11 ශ්‍රේණිවල ගණිතයට අදාළ වීජීය ප්‍රකාශන හා සමීකරණ පාඩම් සඳහා ක්‍රියාකාරකම් හා අභ්‍යාස ඇතුළත් කර ඇත.</p>
+    <p><b>උපාලි ජිනතිස්ස</b></p>
+   </div>
+   <button class="big" id="start">📖 පොත අරඹන්න</button>
+   <button class="big" id="install">📲 ෆෝන් එකට දාගන්න</button>
+  </div>
+  <div class="view" id="toc"><h2>📚 පටුන</h2></div>
+  <div class="view" id="reader"><div id="size"><iframe id="pg" title="පිටුව"></iframe></div></div>
+ </div>
+ <nav>
+  <button id="first" style="background:#e03131" title="මුලට">⏮</button>
+  <button id="prev" style="background:#e8590c" title="ආපසු">◀</button>
+  <button id="home" style="background:#2b8a3e" title="පටුන">📚</button>
+  <button id="num" title="පිටු අංකයට යන්න"></button>
+  <button id="next" style="background:#1c7ed6" title="ඉදිරියට">▶</button>
+  <button id="last" style="background:#6741d9" title="අගට">⏭</button>
+  <button id="zoom" style="background:#0c8599" title="ලොකු කරන්න">🔍</button>
+  <button id="snd" style="background:#c2255c" title="හඬ">🔊</button>
+ </nav>
+</div>
+<script>
+var TOTAL=68,cur=1,big=false,mute=false,ac;
+var TOC=[['වීජීය ප්‍රකාශන හඳුනා ගැනීම',3],['වීජීය ප්‍රකාශන ගොඩ නැගීම',4],['ආදේශ කිරීම',5],['වීජීය ප්‍රකාශන සුළු කිරීම',7],['අභ්‍යාස',18],['සරල සමීකරණ',27],['සමීකරණ ගොඩනැගීම හා විසඳීම',35],['අභ්‍යාස',39],['හරස් ගුණිතය',41],['සමගාමී සමීකරණ',45],['අභ්‍යාස',52],['වර්ගජ සමීකරණ',54],['අභ්‍යාස',59],['සූත්‍ර',60],['සූත්‍ර උක්ත කිරීම',63],['අභ්‍යාස',66]];
+var $=function(i){return document.getElementById(i)};
+try{mute=localStorage.getItem('eqMute')==='1'}catch(e){}
+window.eqMuted=mute;
+function tone(f,t,d,to){if(mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.22,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+var snd={next:function(){tone(500,0,.15,900)},prev:function(){tone(900,0,.15,500)},jump:function(){tone(523,0,.1);tone(784,.09,.16)}};
+
+var pg=$('pg'),ob;
+function fit(){
+  if(cur<3)return;
+  var box=$('reader'),W=420,d=null;
+  pg.style.width=W+'px'; /* measure from the base width each time */
+  try{d=pg.contentDocument;if(!d||!d.body)d=null}catch(e){d=null}
+  if(d){ /* widest and lowest visible element on the page */
+    var w=0,h=0;
+    d.body.querySelectorAll('*').forEach(function(el){if(el.closest('.katex-mathml,.kstar,svg'))return;var r=el.getBoundingClientRect();if(r.width){w=Math.max(w,r.right+d.defaultView.scrollX);h=Math.max(h,r.bottom+d.defaultView.scrollY)}});
+    W=Math.min(640,Math.max(420,Math.ceil(w)+8));
+  }
+  var k=box.clientWidth/W*(big?1.4:1),H=box.clientHeight/k;
+  if(d)H=Math.max(H,h+40);
+  pg.style.width=W+'px';pg.style.height=H+'px';pg.style.transform='scale('+k+')';
+  $('size').style.width=W*k+'px';$('size').style.height=H*k+'px';
+}
+function later(){requestAnimationFrame(fit);setTimeout(fit,250)}
+pg.addEventListener('load',function(){
+  fit();later();
+  try{var d=pg.contentDocument;['click','change'].forEach(function(t){d.addEventListener(t,later)})}catch(e){}
+});
+window.addEventListener('resize',fit);
+
+function go(n){
+  cur=Math.max(1,Math.min(TOTAL,n));
+  $('cover').classList.toggle('on',cur===1);
+  $('toc').classList.toggle('on',cur===2);
+  $('reader').classList.toggle('on',cur>2);
+  if(cur>2){
+    var u='pages/page'+cur+'.html';
+    try{pg.contentWindow.location.replace(new URL(u,location.href).href)}catch(e){pg.src=u}
+    $('reader').scrollTo(0,0);
+  }
+  $('num').textContent=cur+' / '+TOTAL;
+  $('first').disabled=$('prev').disabled=cur===1;
+  $('next').disabled=$('last').disabled=cur===TOTAL;
+  $('zoom').disabled=cur<3;
+  try{localStorage.setItem('eqPage',cur);}catch(e){}
+  history.replaceState(null,'','#'+cur);
+}
+var colors=['#ffc9c9','#ffd8a8','#ffec99','#b2f2bb','#a5d8ff','#d0bfff','#fcc2d7','#96f2d7'];
+TOC.forEach(function(t,i){
+  var b=document.createElement('button');b.style.background=colors[i%8];
+  b.textContent=t[0];var s=document.createElement('span');s.textContent=t[1];b.appendChild(s);
+  b.onclick=function(){snd.jump();go(t[1])};$('toc').appendChild(b);
+});
+$('start').onclick=function(){snd.jump();go(2)};
+$('first').onclick=function(){snd.jump();go(1)};
+$('prev').onclick=function(){snd.prev();go(cur-1)};
+$('home').onclick=function(){snd.jump();go(2)};
+$('next').onclick=function(){snd.next();go(cur+1)};
+$('last').onclick=function(){snd.jump();go(TOTAL)};
+$('num').onclick=function(){var n=parseInt(prompt('පිටු අංකය (1 - '+TOTAL+')'),10);if(n){snd.jump();go(n)}};
+$('zoom').onclick=function(){big=!big;snd.jump();fit()};
+function icon(){$('snd').textContent=mute?'🔇':'🔊'}
+$('snd').onclick=function(){mute=!mute;window.eqMuted=mute;try{localStorage.setItem('eqMute',mute?'1':'0')}catch(e){}icon();snd.jump()};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+icon();
+var start=parseInt(location.hash.slice(1),10);
+if(!start){try{start=parseInt(localStorage.getItem('eqPage'),10)}catch(e){}}
+go(start||1);
+
+var ip;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ip=e;$('install').style.display='block'});
+$('install').onclick=function(){if(ip){ip.prompt();ip=null;$('install').style.display='none'}};
+if('serviceWorker' in navigator && location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>

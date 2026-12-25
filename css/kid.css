@@ -1,0 +1,17 @@
+html{background:#fffdf4}
+body{margin:12px !important;background:#fffdf4;font-family:'Noto Sans Sinhala','Iskoola Pota',sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+p{width:auto !important;max-width:100%}
+h1{color:#d6336c;font-size:26px;margin:8px 0}
+h2{color:#fff;background:linear-gradient(90deg,#5f3dc4,#1c7ed6);border-radius:14px;padding:6px 14px;font-size:20px;box-shadow:0 3px 0 #3b2a7a}
+h1+h2,center h2{margin-top:10px}
+button{width:auto !important;min-width:100px;height:auto !important;min-height:36px;padding:5px 16px;border:0 !important;border-radius:20px;background:linear-gradient(#ff922b,#e8590c) !important;box-shadow:0 4px 0 #a33d06 !important;text-shadow:none;font-weight:bold;touch-action:manipulation;transition:transform .1s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a33d06 !important}
+select,input{border:2px solid #4dabf7 !important;border-radius:8px;background:#fff;padding:2px 4px;min-height:28px}
+input:focus,select:focus{outline:3px solid #ffd43b}
+[onclick]{touch-action:manipulation}
+td[onclick]:active,th[onclick]:active{filter:brightness(.9)}
+.kpop{animation:kpop .3s}
+@keyframes kpop{50%{transform:scale(1.08)}}
+.kstar{position:fixed;pointer-events:none;font-size:28px;z-index:99;animation:kfall 1.6s ease-in forwards}
+@keyframes kfall{from{transform:translateY(0) rotate(0);opacity:1}to{transform:translateY(420px) rotate(360deg);opacity:0}}
+div[id^=box]>.katex{display:inline-block;padding:5px 0}
